@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cobra — Digital System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --et-green: #0b7a3e;
+      --et-green-dark: #053b22;
+      --et-gold: #facc15;
+      --et-red: #d61f26;
+      --et-ink: #0b1320;
+    }
+
+    body {
+      font-family: 'Noto Sans Ethiopic', system-ui, -apple-system, sans-serif;
+      background:
+        linear-gradient(90deg,
+          var(--et-green) 0px, var(--et-green) 10px,
+          var(--et-gold) 10px, var(--et-gold) 18px,
+          var(--et-red) 18px, var(--et-red) 26px,
+          #e6f4ea 26px, #f7f8fa 50%, #e6f4ea calc(100% - 26px),
+          var(--et-red) calc(100% - 26px), var(--et-red) calc(100% - 18px),
+          var(--et-gold) calc(100% - 18px), var(--et-gold) calc(100% - 10px),
+          var(--et-green) calc(100% - 10px), var(--et-green) 100%
+        );
+      color: var(--et-ink);
+      font-size: 15px;
+      overflow-x: hidden;
+    }
+
+    .et-ribbon-bold {
+      height: 14px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--et-green) 0 48px,
+        var(--et-gold) 48px 96px,
+        var(--et-red) 96px 144px
+      );
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.25);
+    }
+
+    .et-shell {
+      position: relative;
+      border: 4px solid var(--et-green-dark);
+      outline: 3px solid var(--et-gold);
+      outline-offset: -7px;
+      box-shadow:
+        0 20px 45px rgba(5, 59, 34, 0.25),
+        inset 0 0 0 2px rgba(214, 31, 38, 0.35);
+      background: #ffffff;
+    }
+
+    .et-watermark-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+      overflow: hidden;
+      opacity: 0.085;
+      background-image: repeating-linear-gradient(
+        -28deg,
+        transparent 0 110px,
+        rgba(11, 122, 62, 0.14) 110px 112px
+      );
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-content: center;
+      gap: 4rem;
+      transform: rotate(-18deg) scale(1.2);
+    }
+    .et-watermark-mark {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      color: #053b22;
+      text-shadow: 0 0 1px rgba(214, 31, 38, 0.4);
+    }
+
+    .et-header-pro {
+      background: linear-gradient(135deg, #042f1b 0%, #0b7a3e 55%, #064e3b 100%);
+      border-bottom: 4px solid var(--et-gold);
+    }
+    .et-footer-pro {
+      background: linear-gradient(135deg, #042f1b 0%, #053b22 60%, #7f1d1d 100%);
+      border-top: 4px solid var(--et-gold);
+    }
+
+    .type-title-tri {
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+    .txt-green-bold { color: #0b7a3e; font-weight: 900; }
+    .txt-gold-bold  { color: #b45309; font-weight: 900; }
+    .txt-red-bold   { color: #d61f26; font-weight: 900; }
+
+    .tap-btn {
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .tap-btn:hover { box-shadow: 0 8px 20px rgba(11, 122, 62, 0.22); }
+    .tap-btn:active { transform: scale(0.97); }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeSlideIn 0.22s ease-out forwards; }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .live-dot { animation: livePulse 1.6s infinite ease-in-out; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col px-2.5 sm:px-7">
+
+  <div class="et-watermark-layer" aria-hidden="true">
+    <div class="et-watermark-mark">COBRA</div>
+    <div class="et-watermark-mark">COBRA</div>
+    <div class="et-watermark-mark">CX-ET12</div>
+    <div class="et-watermark-mark">COBRA</div>
+    <div class="et-watermark-mark">COBRA</div>
+    <div class="et-watermark-mark">CX-ET12</div>
+    <div class="et-watermark-mark">CX-ET12</div>
+    <div class="et-watermark-mark">COBRA</div>
+    <div class="et-watermark-mark">COBRA</div>
+  </div>
+
+  <div id="app-toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-full bg-slate-950 text-amber-300 text-sm font-black shadow-2xl border-2 border-amber-400"></div>
+
+  <div id="blocked-overlay" class="hidden fixed inset-0 z-[55] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl border-4 border-red-600 shadow-2xl overflow-hidden text-center">
+      <div class="et-ribbon-bold"></div>
+      <div class="bg-red-700 text-white px-6 py-5">
+        <div class="text-5xl mb-2">🚫</div>
+        <h2 class="text-2xl font-black uppercase">Account Blocked!</h2>
+        <p class="text-xs text-red-100 font-extrabold mt-1">Suspended by Cobra Admin</p>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="rounded-xl bg-red-50 border-2 border-red-300 p-3.5 text-sm font-black text-red-900">
+          Reason: <span id="blocked-overlay-reason">Blocked by Admin</span>
+        </div>
+        <p class="text-sm font-bold text-slate-700">
+          Registration and dispatch access are disabled until an admin unblocks your account.
+        </p>
+        <button type="button" onclick="promptUserPhoneCheck()" class="tap-btn w-full py-3 rounded-xl bg-slate-950 text-amber-300 text-sm font-black uppercase">
+          Verify Another Phone Number
+        </button>
+      </div>
+      <div class="et-ribbon-bold"></div>
+    </div>
+  </div>
+
+  <header class="sticky top-0 z-30 et-header-pro text-white shadow-2xl">
+    <div class="et-ribbon-bold"></div>
+    <div class="max-w-4xl mx-auto px-3 sm:px-5 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-12 h-12 rounded-xl bg-slate-950/60 border-2 border-amber-400 flex items-center justify-center text-2xl shrink-0 shadow-lg">🐍</div>
+        <div class="truncate">
+          <h1 class="type-title-tri text-lg sm:text-2xl leading-none uppercase flex items-center gap-2">
+            <span class="text-emerald-300">Cobra</span>
+            <span class="text-amber-300">Digital</span>
+            <span class="text-rose-300 hidden sm:inline">System</span>
+          </h1>
+          <p class="text-xs text-amber-100 font-extrabold mt-1 truncate">Freight Dispatch Network • CX-ET12-GC20-TG • 87XX</p>
+        </div>
+      </div>
+
+      <div id="connection-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/80 border-2 border-amber-400 text-xs font-black shrink-0">
+        <span id="connection-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 live-dot"></span>
+        <span id="connection-text">Connecting...</span>
+      </div>
+    </div>
+
+    <nav class="max-w-4xl mx-auto px-3 sm:px-5 pb-3.5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-slate-950/75 p-1.5 rounded-xl border-2 border-amber-400/70">
+        <button id="tab-search" type="button" onclick="switchTab('search')" class="tap-btn py-2.5 px-2.5 rounded-lg font-black text-xs sm:text-sm uppercase flex items-center justify-center gap-1.5 bg-amber-300 text-slate-950 shadow-md">
+          <span>🔍</span><span>Search (87XX)</span>
+        </button>
+        <button id="tab-drivers" type="button" onclick="switchTab('drivers')" class="tap-btn py-2.5 px-2.5 rounded-lg font-black text-xs sm:text-sm uppercase flex items-center justify-center gap-1.5 text-white hover:bg-emerald-800/80">
+          <span>🚘</span><span>Driver Registration</span>
+          <span id="tab-driver-count" class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 text-xs font-black">0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="relative z-10 flex-1 w-full max-w-4xl mx-auto px-2 sm:px-4 py-5 space-y-5">
+
+    <section id="section-search" class="et-shell rounded-2xl overflow-hidden animate-in">
+      <div class="et-ribbon-bold"></div>
+      <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-950 via-emerald-800 to-red-900 text-white flex items-center justify-between gap-2 border-b-2 border-amber-400">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🔍</span>
+          <h2 class="text-base sm:text-lg font-black uppercase tracking-wide">
+            <span class="text-emerald-300">Caller</span>
+            <span class="text-amber-300">Search (87XX)</span>
+          </h2>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase shadow">Circular Queue</span>
+      </div>
+
+      <form id="dispatch-search-form" onsubmit="handleDispatchSearch(event)" class="p-4 sm:p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="search-vehicle" class="block text-xs font-black uppercase mb-1.5">
+              <span class="txt-green-bold">1.</span> Car Type
+            </label>
+            <select id="search-vehicle" onchange="renderDispatchSearch()" class="w-full px-3.5 py-3 rounded-xl border-2 border-slate-300 bg-slate-50 text-sm font-black">
+              <option value="">All Car Types</option>
+              <option value="Motorcycle">🏍️ Motorcycle</option>
+              <option value="Bajaj">🛺 Bajaj</option>
+              <option value="Hiace">🚐 Hiace</option>
+              <option value="Isuzu">🚚 Isuzu</option>
+              <option value="Sino Truck">🚛 Sino Truck</option>
+              <option value="Trailer">🚜 Trailer</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="search-city" class="block text-xs font-black uppercase mb-1.5">
+              <span class="txt-gold-bold">2.</span> All Cities & Sub-cities
+            </label>
+            <select id="search-city" onchange="renderDispatchSearch()" class="w-full px-3.5 py-3 rounded-xl border-2 border-slate-300 bg-slate-50 text-sm font-black">
+              <option value="">All Cities</option>
+              <optgroup label="Mekelle Sub-cities">
+                <option value="Mekelle - Hadnet">Mekelle — Hadnet</option>
+                <option value="Mekelle - Ayder">Mekelle — Ayder</option>
+                <option value="Mekelle - Kedamay Weyane">Mekelle — Kedamay Weyane</option>
+                <option value="Mekelle - Semien">Mekelle — Semien</option>
+                <option value="Mekelle - Hawelti">Mekelle — Hawelti</option>
+                <option value="Mekelle - Quiha">Mekelle — Quiha</option>
+                <option value="Mekelle - Adi Haki">Mekelle — Adi Haki</option>
+              </optgroup>
+              <optgroup label="Regional Cities & Corridors">
+                <option value="Alamata">Alamata</option>
+                <option value="Maychew">Maychew</option>
+                <option value="Adigrat">Adigrat</option>
+                <option value="Shire">Shire</option>
+                <option value="Quiha - Adigudem">Quiha — Adigudem</option>
+                <option value="Edaga Hamus - Adigrat">Edaga Hamus — Adigrat</option>
+                <option value="Hagere Selam">Hagere Selam</option>
+                <option value="Axum">Axum</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div>
+            <label for="search-origin-area" class="block text-xs font-black uppercase mb-1.5">
+              <span class="txt-red-bold">3.</span> Sub-city / Kebelle / Area
+            </label>
+            <input id="search-origin-area" list="mekelle-zones" oninput="renderDispatchSearch()" type="text" placeholder="e.g., Hadnet, Ayder, Quiha..." class="w-full px-3.5 py-3 rounded-xl border-2 border-slate-300 text-sm font-extrabold focus:border-emerald-700 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-amber-50 border-2 border-amber-400 px-4 py-2.5 text-xs sm:text-sm font-black">
+          <span id="search-result-summary" class="text-slate-900">Select a car type and city/sub-city to view the rotation queue.</span>
+        </div>
+
+        <div id="dispatch-search-results" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </form>
+      <div class="et-ribbon-bold"></div>
+    </section>
+
+    <section id="section-drivers" class="hidden space-y-4 animate-in">
+      <div class="et-shell rounded-2xl overflow-hidden">
+        <div class="et-ribbon-bold"></div>
+        <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-950 via-amber-800 to-red-900 text-white flex items-center justify-between gap-2 border-b-2 border-amber-400">
+          <h2 class="text-base sm:text-lg font-black uppercase">
+            <span class="text-emerald-300">🚘 Driver</span> <span class="text-amber-300">Vehicle</span> <span class="text-rose-300">Registration</span>
+          </h2>
+          <span id="driver-fee-badge" class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase">Select Car Type</span>
+        </div>
+        <form id="driver-reg-form" novalidate class="p-4 sm:p-6 space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="driver-name" type="text" placeholder="Full Name *" class="px-3.5 py-3 rounded-xl border-2 border-slate-300 text-sm font-extrabold" />
+            <input id="driver-phone" type="tel" oninput="onPhoneTyped(this.value)" placeholder="Phone (09...) *" class="px-3.5 py-3 rounded-xl border-2 border-slate-300 text-sm font-black" />
+            <select id="driver-vehicle" onchange="updateDriverRegFee()" class="px-3.5 py-3 rounded-xl border-2 border-slate-300 text-sm font-extrabold bg-white">
+              <option value="">Select Car Type...</option>
+              <option value="Motorcycle">🏍️ Motorcycle</option>
+              <option value="Bajaj">🛺 Bajaj</option>
+              <option value="Hiace">🚐 Hiace</option>
+              <option value="Isuzu">🚚 Isuzu</option>
+              <option value="Sino Truck">🚛 Sino Truck</option>
+              <option value="Trailer">🚜 Trailer</option>
+            </select>
+            <select id="driver-city" onchange="toggleCustomCityInput('driver-city', 'driver-custom-city-wrap')" class="px-3.5 py-3 rounded-xl border-2 border-slate-300 text-sm font-extrabold bg-white">
+              <option value="">City / Sub-city...</option>
+              <optgroup label="Mekelle Sub-cities">
+                <option value="Mekelle - Hadnet">Mekelle — Hadnet</option>
+                <option value="Mekelle - Ayder">Mekelle — Ayder</option>
+                <option value="Mekelle - Kedamay Weyane">Mekelle — Kedamay Weyane</option>
+                <option value="Mekelle - Semien">Mekelle — Semien</option>
+                <option value="Mekelle - Hawelti">Mekelle — Hawelti</option>
+                <option value="Mekelle - Quiha">Mekelle — Quiha</option>
+                <option value="Mekelle - Adi Haki">Mekelle — Adi Haki</option>
+              </optgroup>
+              <optgroup label="Regional Cities & Corridors">
+                <option value="Alamata">Alamata</option>
+                <option value="Maychew">Maychew</option>
+                <option value="Adigrat">Adigrat</option>
+                <option value="Shire">Shire</option>
+                <option value="Quiha - Adigudem">Quiha — Adigudem</option>
+                <option value="Edaga Hamus - Adigrat">Edaga Hamus — Adigrat</option>
+                <option value="Hagere Selam">Hagere Selam</option>
+                <option value="Axum">Axum</option>
+              </optgroup>
+              <option value="Other City">+ Other</option>
+            </select>
+            <div id="driver-custom-city-wrap" class="hidden sm:col-span-2">
+              <input id="driver-custom-city" type="text" placeholder="New city..." class="w-full px-3.5 py-2.5 rounded-xl border-2 border-emerald-700 bg-emerald-50/50 text-sm font-extrabold" />
+            </div>
+            <input id="driver-area" list="mekelle-zones" type="text" placeholder="Sub-city / Kebelle / Area (e.g., Hadnet) *" class="px-3.5 py-3 rounded-xl border-2 border-slate-300 text-sm font-extrabold" />
+            <input id="driver-plate" type="text" placeholder="License Plate *" class="px-3.5 py-3 rounded-xl border-2 border-slate-300 text-sm font-extrabold" />
+          </div>
+
+          <div id="driver-form-error" class="hidden rounded-xl p-3 bg-red-50 border-2 border-red-400 text-red-900 text-sm font-black"><span id="driver-form-error-text"></span></div>
+          <div id="driver-form-success" class="hidden rounded-xl p-3 bg-emerald-50 border-2 border-emerald-400 text-emerald-950 text-sm font-black">✅ Registered successfully!</div>
+          <button id="submit-driver-btn" type="button" onclick="handleRegisterDriver(event)" class="tap-btn w-full py-3.5 rounded-xl bg-gradient-to-r from-[#053b22] to-[#0b7a3e] text-white font-black text-base uppercase shadow-lg border-2 border-amber-300">✅ <span id="submit-driver-text">Register Driver</span></button>
+        </form>
+      </div>
+
+      <div class="et-shell rounded-2xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-black uppercase txt-green-bold">Registered Drivers</h3>
+          <span class="px-3 py-1 rounded-full bg-emerald-100 border border-emerald-500 text-[#053b22] font-black text-xs sm:text-sm">Total: <span id="total-drivers-stat">0</span></span>
+        </div>
+        <input id="search-drivers" type="search" oninput="renderDrivers()" placeholder="🔍 Search drivers..." class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 bg-slate-50 text-sm font-extrabold" />
+        <div id="fleet-vehicle-stats" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+        <div id="fleet-city-stats" class="flex flex-wrap gap-1.5"></div>
+        <div id="drivers-empty-state" class="hidden text-center py-4 text-sm text-slate-600 font-black">No drivers registered yet.</div>
+        <div id="drivers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </section>
+
+    <datalist id="mekelle-zones">
+      <option value="Hadnet"></option>
+      <option value="Ayder"></option>
+      <option value="Kedamay Weyane"></option>
+      <option value="Semien"></option>
+      <option value="Hawelti"></option>
+      <option value="Quiha"></option>
+      <option value="Adi Haki"></option>
+    </datalist>
+  </main>
+
+  <footer class="relative z-20 et-footer-pro text-white mt-auto shadow-2xl">
+    <div class="max-w-4xl mx-auto py-4 px-4 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-black uppercase">
+      <span class="text-emerald-300">Cobra • Mekelle</span>
+      <span class="text-amber-300">CX-ET12-GC20-TG</span>
+      <span class="text-rose-300">87XX</span>
+    </div>
+    <div class="et-ribbon-bold"></div>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = 'cobra-app-44f95';
+    const firebaseConfig = {
+      apiKey: "AIzaSyBDu0pE95Ex6Rat92JXQOYFCXJNr9lkjp8",
+      authDomain: "cobra-app-44f95.firebaseapp.com",
+      projectId: "cobra-app-44f95",
+      storageBucket: "cobra-app-44f95.firebasestorage.app",
+      messagingSenderId: "159996660219",
+      appId: "1:159996660219:web:0e4a183bf9924fa34ae35e",
+      measurementId: "G-V5Z8ZDBYMX"
+    };
+
+    const ORDERED_CITIES_AND_SUBCITIES = [
+      'Mekelle - Hadnet',
+      'Mekelle - Ayder',
+      'Mekelle - Kedamay Weyane',
+      'Mekelle - Semien',
+      'Mekelle - Hawelti',
+      'Mekelle - Quiha',
+      'Mekelle - Adi Haki',
+      'Alamata',
+      'Maychew',
+      'Adigrat',
+      'Shire',
+      'Quiha - Adigudem',
+      'Edaga Hamus - Adigrat',
+      'Hagere Selam',
+      'Axum'
+    ];
+    const ALL_VEHICLES = ['Motorcycle', 'Bajaj', 'Hiace', 'Isuzu', 'Sino Truck', 'Trailer'];
+    const VEHICLE_ICONS = {
+      'Motorcycle': '🏍️', 'Bajaj': '🛺', 'Hiace': '🚐',
+      'Isuzu': '🚚', 'Sino Truck': '🚛', 'Trailer': '🚜'
+    };
+
+    let allDrivers = [];
+    let db = null, driversColRef = null;
+    let toastTimer = null;
+
+    function normText(s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+    function normPhone(p) { return String(p || '').replace(/\s+/g, '').trim(); }
+    function normPlate(pl) { return String(pl || '').replace(/\s+/g, '').trim().toUpperCase(); }
+    function getSavedPhone() { try { return normPhone(localStorage.getItem('cobra_user_phone') || ''); } catch { return ''; } }
+    function savePhone(p) { try { if (p) localStorage.setItem('cobra_user_phone', normPhone(p)); } catch {} }
+
+    function findDriverByPhone(phone) {
+      const p = normPhone(phone);
+      if (!p) return null;
+      return allDrivers.find((d) => normPhone(d.phone) === p) || null;
+    }
+
+    function isPhoneBlocked(phone) { const rec = findDriverByPhone(phone); return Boolean(rec && rec.status === 'blocked'); }
+    function isCurrentUserBlocked() { return isPhoneBlocked(getSavedPhone()); }
+
+    window.onPhoneTyped = function (val) {
+      const p = normPhone(val);
+      if (p.length >= 9) { savePhone(p); updateBlockedOverlay(); }
+    };
+
+    function dedupeDrivers(rawList) {
+      const chronological = [...rawList].sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+      const seen = new Set(), unique = [];
+      for (const d of chronological) {
+        const key = `${normText(d.name)}|${normPhone(d.phone)}|${normPlate(d.plate)}`;
+        if (seen.has(key)) {
+          if (db && d.id) deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'drivers', d.id)).catch(() => {});
+          continue;
+        }
+        seen.add(key); unique.push(d);
+      }
+      return unique;
+    }
+
+    window.assignTrip = async function (driverId) {
+      const d = allDrivers.find((x) => x.id === driverId);
+      if (!d || !db) return;
+      try {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'drivers', driverId), {
+          lastTripAtMs: Date.now()
+        });
+        showToast(`✅ ${d.name} moved to the back of the queue`);
+      } catch (err) {
+        console.error(err);
+        showToast('❌ Failed to assign trip');
+      }
+    };
+
+    window.deleteRecord = async function (collectionName, docId, label) {
+      if (!db || !docId) return;
+      if (!confirm(`Delete "${label || 'this record'}" permanently?`)) return;
+      try {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', collectionName, docId));
+        showToast('🗑️ Deleted');
+      } catch (err) {
+        console.error(err);
+        showToast('❌ Failed to delete');
+      }
+    };
+
+    window.toggleWarning = async function (driverId) {
+      const d = allDrivers.find((x) => x.id === driverId);
+      if (!d || !db) return;
+      const nextCount = Number(d.warningCount || 0) + 1;
+      await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'drivers', driverId), {
+        warningCount: nextCount,
+        status: d.status === 'blocked' ? 'blocked' : 'warning'
+      });
+      showToast(`⚠️ Warning (${nextCount})`);
+    };
+
+    window.toggleBlockDriver = async function (driverId) {
+      const d = allDrivers.find((x) => x.id === driverId);
+      if (!d || !db) return;
+      const nextBlocked = d.status !== 'blocked';
+      await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'drivers', driverId), {
+        status: nextBlocked ? 'blocked' : 'active',
+        blockReason: nextBlocked ? 'Blocked by Admin' : ''
+      });
+      showToast(nextBlocked ? '🚫 Blocked' : '🔓 Unblocked');
+    };
+
+    window.updateDriverRegFee = function () {
+      const veh = document.getElementById('driver-vehicle')?.value || '';
+      const badge = document.getElementById('driver-fee-badge');
+      if (!badge) return;
+      badge.textContent = veh || 'Select Car Type';
+    };
+
+    window.promptUserPhoneCheck = function () {
+      const p = prompt('Enter phone number:', getSavedPhone());
+      if (p !== null) { savePhone(p); updateBlockedOverlay(); }
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('app-toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    window.hideEl = (id) => document.getElementById(id)?.classList.add('hidden');
+    function showEl(id) { document.getElementById(id)?.classList.remove('hidden'); }
+    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+    function setConnectionStatus(state) {
+      const dot = document.getElementById('connection-dot'), text = document.getElementById('connection-text');
+      if (!dot || !text) return;
+      if (state === 'connected') { dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot'; text.textContent = 'Live'; }
+      else if (state === 'error') { dot.className = 'w-2.5 h-2.5 rounded-full bg-red-400'; text.textContent = 'Error'; }
+      else { dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 live-dot'; text.textContent = 'Connecting...'; }
+    }
+
+    window.switchTab = function (tab) {
+      ['search', 'drivers'].forEach((t) => {
+        const sec = document.getElementById('section-' + t), btn = document.getElementById('tab-' + t);
+        if (!sec || !btn) return;
+        if (t === tab) {
+          sec.classList.remove('hidden');
+          btn.className = 'tap-btn py-2.5 px-2.5 rounded-lg font-black text-xs sm:text-sm uppercase flex items-center justify-center gap-1.5 bg-amber-300 text-slate-950 shadow-md';
+        } else {
+          sec.classList.add('hidden');
+          btn.className = 'tap-btn py-2.5 px-2.5 rounded-lg font-black text-xs sm:text-sm uppercase flex items-center justify-center gap-1.5 text-white hover:bg-emerald-800/80';
+        }
+      });
+    };
+
+    window.toggleCustomCityInput = (selectId, wrapId) => {
+      document.getElementById(wrapId)?.classList.toggle('hidden', document.getElementById(selectId)?.value !== 'Other City');
+    };
+
+    function updateBlockedOverlay() {
+      const overlay = document.getElementById('blocked-overlay');
+      const overlayReason = document.getElementById('blocked-overlay-reason');
+      const rec = findDriverByPhone(getSavedPhone());
+      if (rec && rec.status === 'blocked') {
+        overlayReason.textContent = rec.blockReason || 'Blocked by Admin';
+        overlay.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
+      }
+    }
+
+    async function initFirebase() {
+      try {
+        setConnectionStatus('connecting');
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+        await signInAnonymously(auth);
+        onAuthStateChanged(auth, (user) => {
+          if (!user) return;
+          setConnectionStatus('connected');
+          subscribeToCollections();
+        });
+      } catch (err) {
+        console.error(err);
+        setConnectionStatus('error');
+      }
+    }
+
+    function subscribeToCollections() {
+      driversColRef = collection(db, 'artifacts', appId, 'public', 'data', 'drivers');
+      onSnapshot(driversColRef, (snap) => {
+        allDrivers = dedupeDrivers(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        renderDrivers();
+        renderDispatchSearch();
+        updateBlockedOverlay();
+      });
+    }
+
+    window.handleDispatchSearch = function (e) {
+      e.preventDefault();
+      renderDispatchSearch();
+    };
+
+    window.renderDispatchSearch = function () {
+      const veh = document.getElementById('search-vehicle')?.value || '';
+      const city = document.getElementById('search-city')?.value || '';
+      const area = document.getElementById('search-origin-area')?.value.trim() || '';
+      const container = document.getElementById('dispatch-search-results');
+      const summary = document.getElementById('search-result-summary');
+      if (!container || !summary) return;
+
+      const activeDrivers = allDrivers.filter((d) => d.status !== 'blocked');
+      const matches = activeDrivers
+        .filter((d) => !veh || d.vehicle === veh)
+        .filter((d) => {
+          if (!city) return true;
+          const qCity = normText(city);
+          const dCity = normText(d.city);
+          const dArea = normText(d.area || d.address);
+          return dCity === qCity || dCity.includes(qCity) || qCity.includes(dCity) || dArea.includes(qCity);
+        })
+        .filter((d) => {
+          if (!area) return true;
+          const qArea = normText(area);
+          const dArea = normText(d.area || d.address);
+          const dCity = normText(d.city);
+          return dArea.includes(qArea) || qArea.includes(dArea) || dCity.includes(qArea);
+        })
+        .map((d) => ({
+          d,
+          lastTrip: Number(d.lastTripAtMs || 0),
+          created: Number(d.createdAtMs || 0)
+        }))
+        .sort((a, b) => {
+          // Circular Queue: unassigned or oldest assigned goes first (#1); newly assigned moves to the end (#N)
+          if (a.lastTrip !== b.lastTrip) return a.lastTrip - b.lastTrip;
+          return a.created - b.created;
+        });
+
+      summary.textContent = `Queue: ${matches.length} driver${matches.length === 1 ? '' : 's'}${veh ? ` • ${veh}` : ''}${city ? ` • ${city}` : ''}${area ? ` • ${area}` : ''}`;
+
+      if (!matches.length) {
+        container.innerHTML = `<div class="sm:col-span-2 rounded-xl border-2 border-slate-300 bg-slate-50 p-6 text-center text-sm font-black text-slate-600">No matching drivers found.</div>`;
+        return;
+      }
+
+      container.innerHTML = matches.map(({ d }, idx) => {
+        const areaText = d.area || d.address || '-';
+        const isFirst = idx === 0;
+        return `
+          <div class="rounded-xl border-2 ${isFirst ? 'border-emerald-600 bg-emerald-50/70 ring-2 ring-amber-400' : 'border-emerald-700 bg-white'} p-3.5 shadow-sm flex flex-col justify-between gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-sm font-black text-slate-950 flex items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-black ${isFirst ? 'bg-emerald-700 text-amber-300' : 'bg-slate-200 text-slate-800'}">#${idx + 1}</span>
+                  <span>${esc(d.name)}</span>
+                </div>
+                <div class="text-xs font-extrabold text-emerald-800 mt-1">${esc(d.vehicleIcon || '🚛')} ${esc(d.vehicle)} • ${esc(d.plate)}</div>
+                <div class="text-xs font-bold text-slate-700 mt-0.5">📍 ${esc(d.city)} • ${esc(areaText)}</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs font-black">
+              <a href="tel:${esc(d.phone)}" class="text-[#0b7a3e] underline">📞 ${esc(d.phone)}</a>
+              <button type="button" onclick="assignTrip('${esc(d.id)}')" class="tap-btn px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black shadow">✅ Assign Trip</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.handleRegisterDriver = async function (e) {
+      if (e?.preventDefault) e.preventDefault();
+      window.hideEl('driver-form-error'); window.hideEl('driver-form-success');
+      const name = document.getElementById('driver-name').value.trim();
+      const phone = normPhone(document.getElementById('driver-phone').value);
+      const vehicle = document.getElementById('driver-vehicle').value;
+      const citySel = document.getElementById('driver-city').value;
+      const city = citySel === 'Other City' ? document.getElementById('driver-custom-city').value.trim() : citySel;
+      const area = document.getElementById('driver-area').value.trim();
+      const plate = document.getElementById('driver-plate').value.trim();
+
+      if (isCurrentUserBlocked() || isPhoneBlocked(phone)) {
+        savePhone(phone); updateBlockedOverlay();
+        document.getElementById('driver-form-error-text').textContent = '🚫 This phone number is blocked!';
+        return showEl('driver-form-error');
+      }
+      if (!name || !phone || !vehicle || !city || !area || !plate) {
+        document.getElementById('driver-form-error-text').textContent = 'Please fill in all required fields.';
+        return showEl('driver-form-error');
+      }
+      const dupKey = `${normText(name)}|${normPhone(phone)}|${normPlate(plate)}`;
+      if (allDrivers.some((d) => `${normText(d.name)}|${normPhone(d.phone)}|${normPlate(d.plate)}` === dupKey)) {
+        document.getElementById('driver-form-error-text').textContent = '⚠️ Driver is already registered.';
+        return showEl('driver-form-error');
+      }
+      savePhone(phone);
+      await addDoc(driversColRef, {
+        name, phone, vehicle, vehicleIcon: VEHICLE_ICONS[vehicle] || '🚛',
+        city, area, plate,
+        lastTripAtMs: 0,
+        status: 'active', warningCount: 0, blockReason: '', createdAtMs: Date.now()
+      });
+      document.getElementById('driver-reg-form').reset();
+      window.updateDriverRegFee();
+      showEl('driver-form-success');
+    };
+
+    window.renderDrivers = function () {
+      document.getElementById('tab-driver-count').textContent = allDrivers.length;
+      document.getElementById('total-drivers-stat').textContent = allDrivers.length;
+      const vCounts = Object.fromEntries(ALL_VEHICLES.map((v) => [v, 0]));
+      const cCounts = Object.fromEntries(ORDERED_CITIES_AND_SUBCITIES.map((c) => [c, 0]));
+      allDrivers.forEach((d) => {
+        if (d.vehicle) vCounts[d.vehicle] = (vCounts[d.vehicle] || 0) + 1;
+        if (d.city) cCounts[d.city] = (cCounts[d.city] || 0) + 1;
+      });
+      document.getElementById('fleet-vehicle-stats').innerHTML = ALL_VEHICLES.map((v) => `<div class="rounded-xl bg-emerald-50/70 border-2 border-emerald-200 p-2.5 text-center"><div class="text-lg">${VEHICLE_ICONS[v]}</div><div class="text-[11px] font-black uppercase truncate">${esc(v)}</div><div class="text-sm font-black text-[#053b22]">${vCounts[v]}</div></div>`).join('');
+      document.getElementById('fleet-city-stats').innerHTML = Object.keys(cCounts).map((c) => `<span class="px-2.5 py-1 rounded-full bg-amber-100 border border-amber-400 text-xs font-black uppercase">${esc(c)}: ${cCounts[c]}</span>`).join('');
+
+      const q = normText(document.getElementById('search-drivers')?.value || '');
+      const filtered = allDrivers.filter((d) => !q || normText(d.name).includes(q) || normPhone(d.phone).includes(q) || normText(d.plate).includes(q) || normText(d.city).includes(q) || normText(d.area || d.address).includes(q));
+      const emptyEl = document.getElementById('drivers-empty-state'), listEl = document.getElementById('drivers-list');
+      if (!filtered.length) { emptyEl.classList.remove('hidden'); listEl.innerHTML = ''; return; }
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = filtered.map((d, idx) => `
+        <div class="rounded-xl border-2 ${d.status === 'blocked' ? 'border-red-500 bg-red-50/70' : d.status === 'warning' || Number(d.warningCount || 0) > 0 ? 'border-amber-500 bg-amber-50/70' : 'border-emerald-200 bg-slate-50'} p-3 space-y-2 text-xs sm:text-sm">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-black truncate">${idx + 1}. ${esc(d.name)} • ${esc(d.vehicle)}</div>
+              <div class="text-xs font-bold text-slate-600 truncate">${esc(d.city)} • ${esc(d.area || d.address || '-')} • ${esc(d.plate)}</div>
+              <div class="text-xs font-black text-[#0b7a3e] truncate">📞 <a href="tel:${esc(d.phone)}" class="underline">${esc(d.phone)}</a></div>
+            </div>
+            <span class="px-2.5 py-1 rounded uppercase ${d.status === 'blocked' ? 'bg-red-200 text-red-900' : 'bg-emerald-100 text-emerald-950'} text-xs font-black shrink-0">${d.status === 'blocked' ? '🚫 Blocked' : `⚠️ ${Number(d.warningCount || 0)}`}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-200">
+            <button type="button" onclick="assignTrip('${esc(d.id)}')" class="tap-btn px-2 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-black">✅ Assign Trip</button>
+            <button type="button" onclick="toggleWarning('${esc(d.id)}')" class="tap-btn px-2 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-black">⚠️ Warning</button>
+            <button type="button" onclick="toggleBlockDriver('${esc(d.id)}')" class="tap-btn px-2 py-1 rounded-lg ${d.status === 'blocked' ? 'bg-emerald-700' : 'bg-slate-900'} text-white text-[11px] font-black">${d.status === 'blocked' ? '🔓 Unblock' : '🚫 Block'}</button>
+            <button type="button" onclick="deleteRecord('drivers', '${esc(d.id)}', '${esc(d.name)}')" class="tap-btn px-2 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-black">🗑️ Delete</button>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    initFirebase();
+  </script>
+</body>
+</html>
